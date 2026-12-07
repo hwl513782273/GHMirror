@@ -1,0 +1,195 @@
+<p align="center">
+  <img src="app-icon.png" width="128" alt="GHMirror">
+</p>
+
+<h1 align="center">GHMirror / GitHub 镜像下载器</h1>
+
+<p align="center">
+  <b>中文</b> | <a href="#english">English</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-macOS%2012%2B-black" alt="platform">
+  <img src="https://img.shields.io/badge/arch-universal-blue" alt="arch">
+  <img src="https://img.shields.io/badge/engine-SwiftUI-orange" alt="engine">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
+</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/network-online-8250df" alt="network">
+  <img src="https://img.shields.io/badge/released-2026--12--08-0969da" alt="released">
+  <img src="https://img.shields.io/github/last-commit/hwl513782273/GHMirror" alt="last commit">
+  <a href="https://github.com/hwl513782273/GHMirror/releases/latest"><img src="https://img.shields.io/github/v/release/hwl513782273/GHMirror?sort=semver" alt="release"></a>
+</p>
+
+---
+
+<p align="center">
+  <a href="https://github.com/hwl513782273/GHMirror/releases/latest">下载最新版 / Download</a>
+  ·
+  <a href="https://github.com/hwl513782273/GHMirror/issues">问题反馈 / Issues</a>
+</p>
+
+> 一个专治「GitHub 下不动」的原生 macOS 下载器：搜索仓库 → 挑一个 Release 文件 → 走加速镜像下载，全程看得见速度 / 进度 / 当前通道，类似给 GitHub Releases 套了一层 Turbo。 / A native macOS downloader for GitHub Releases: search a repo, pick one asset, and download it through switchable mirrors with live speed, progress, and channel info — like a turbo layer for GitHub Releases.
+>
+> **作者 Author：banqiu** **许可证 License：MIT**（详见 LICENSE）。可自由使用、修改与再分发，须保留版权与许可声明。
+
+## 中文
+
+### 主要功能
+
+- **三栏一眼看全**：左侧仓库列表（按 Star 降序）、右侧版本与附件清单、底部常驻下载条，搜索到下载不用换窗口。
+- **三种输入直接命中**：`owner/repo`、`https://github.com/owner/repo`（带不带协议都行）、纯关键词搜索；精确坐标取不到时自动退回关键词搜索，不会只丢一个报错。
+- **附件一眼看出能不能用**：每个文件带类型徽标（DMG / PKG / ZIP / EXE …），并在文件名后标注 **平台 / 架构 / 最低系统版本**（如 `macOS 12+` `universal`），悬停可看推断依据；DMG 自动排第一、校验文件排最后。
+- **镜像说了算**：内置 `ghfast.top`、`gh-proxy.com`、`ghproxy.net` 三条加速镜像与 GitHub 直连，**都能单独开关、上下排序（顺序即优先级）**，还能手动添加自己的镜像前缀（可删除，内置通道只能停用）。
+- **失败自动换道，不傻等**：某个通道报错、**12 秒无数据**、或落盘字节少于声明大小（拿到的是错误页），自动切下一条；进度条上方直接显示实时速度。
+- **界面按你的眼睛调**：字体五档（0.9×–1.3×）全界面等比例缩放、下载目录可换、一键清除缓存（HTTP/头像缓存 + 应用缓存 + 未完成分片）。
+
+> **平台说明 Platform Note：本工具为 macOS 原生应用（SwiftUI + AppKit，打包为 `.app` / `.dmg`），暂无 Windows / Linux 版本。**
+
+### 快速开始
+
+1. 在 [Releases](https://github.com/hwl513782273/GHMirror/releases/latest) 下载 `12-GHMirror-1.0.5-universal.dmg`。
+2. 打开 DMG，把 `GitHub镜像下载器.app` 拖入「应用程序」。
+3. 首次打开：右键 → 打开（或终端执行 `xattr -dr com.apple.quarantine "/Applications/GitHub镜像下载器.app"`）。
+4. 顶部搜索框输入仓库或关键词 → 右侧选版本与文件 → 点「下载所选文件」。
+
+从源码构建（需 macOS 12+ 与 Xcode 命令行工具，脚本会同时编 arm64 与 x86_64 再合成 universal）：
+
+```
+./build.sh
+```
+
+打包 DMG（需 `hdiutil`，macOS 自带）：
+
+```
+./make_dmg.sh
+```
+
+### macOS 版本选择
+
+- **Apple Silicon 与 Intel 通用 — 推荐**：下载 `12-GHMirror-1.0.5-universal.dmg`（universal 二进制，两个架构同一份包，最低 macOS 12.0）。
+- 本项目目前只发布 universal 一个档位，没有单独的 arm64 / x86_64 分包，减少选错的可能。
+
+> 该 DMG 为 ad-hoc 签名、**未公证（notarized）**，首次打开请右键「打开」放行 Gatekeeper。
+
+> 仓库「发行版 / Releases」的命名格式为：`支持最低版本-GHMirror-版本-架构`（如 `12-GHMirror-1.0.5-universal.dmg`）。第一段数字为该包实际支持的最低 macOS 版本号。
+
+### 支持的功能
+
+| 类别 | 项目 | 说明 |
+|------|------|------|
+| 搜索 | owner/repo | 精确命中单个仓库，不受 fork / 索引影响 |
+| 搜索 | GitHub 链接 | 粘贴仓库主页地址即可，自动解析 owner/repo |
+| 搜索 | 关键词 | 调 GitHub 搜索接口，取前 50 条后按 Star 降序排列 |
+| 搜索 | 含 Fork | 默认关闭（GitHub 搜索默认排除 fork）；勾上即带 `fork:true`，结果行标 `FORK` |
+| 下载 | 镜像加速 | 内置三条镜像 + 直连，可开关、可排序、可增删自定义前缀 |
+| 下载 | 单文件选择 | 一次只勾一个附件，DMG 优先排序，实时显示大小 |
+| 下载 | 进度与速度 | 进度条上方显示速度，下方显示已下载 / 总量 / 剩余时间 / 当前通道 |
+| 下载 | 自动换道 | 非 2xx、请求报错、12 秒无数据、字节数不足，四种情况自动切下一条通道 |
+| 信息 | 系统要求标注 | 从文件名与 Release 说明推断平台 / 架构 / 最低版本，未标注就如实留空 |
+| 界面 | 字体与缓存 | 五档字体缩放、自定义下载目录、一键清除缓存并显示释放量 |
+
+### 差异化亮点
+
+- 🔍 **搜得到才算能用**：默认按 Star 排序，另给「含 Fork」开关 —— 自己 fork 的项目搜不到，是 GitHub 的默认过滤，不是你的关键词错了。
+- 🧭 **顺序就是优先级**：镜像不是写死的三段，而是一张可排序的清单；想让直连先试，把它拖到第一行就行。
+- 🚦 **12 秒判死**：卡住的镜像不会拖住整个下载，无数据超过 12 秒立即换道，速度不会一直挂在 0 B/s。
+- 📏 **先看系统要求再下**：附件行直接标 `macOS 12+` / `arm64` / `Universal`，避免下了才发现不支持自己的机器。
+- 🧩 **原生零依赖**：SwiftUI + AppKit 直编，无 Electron、无 Python 运行时，DMG 只有约 2 MB。
+- 🪶 **不碰你的文件**：清除缓存只删自己的浏览缓存与未完成分片，已下载完成的文件一律不动。
+
+### 已知限制
+
+- **系统要求是推断值**：GitHub 附件本身不含「最低系统」字段，标注来自文件名与 Release 说明正文；作者没写就只显示平台（如 `macOS`），不是故障。要百分百确认，可下载后查看 App 的 `LSMinimumSystemVersion`。
+- **只处理 Release 附件**：仓库只发源码、没上传二进制时，会明确提示「该版本没有上传附件」。
+- **API 有额度**：未登录 60 次/小时、搜索 10 次/分钟，顶部有实时配额；在设置里填 GitHub Token 可提到 5000 次/小时。
+- **镜像依赖第三方**：镜像可用性不由本工具保证，可在设置里停用或换成自己的前缀（任何 `https://.../` 形式的前缀都能用）。
+
+## English
+
+### Highlights
+
+- **Three panes, one screen**: repo list on the left (sorted by stars), releases and assets on the right, download bar pinned at the bottom.
+- **Three ways to search**: `owner/repo`, a full `https://github.com/owner/repo` URL, or a plain keyword search; an exact match that fails falls back to keyword search instead of erroring out.
+- **Assets tell you if they fit**: every file carries a type badge (DMG / PKG / ZIP / EXE …) plus **platform / architecture / minimum OS** chips (e.g. `macOS 12+`, `universal`), with the inference source on hover.
+- **Mirrors are yours to arrange**: three built-in mirrors (`ghfast.top`, `gh-proxy.com`, `ghproxy.net`) and direct GitHub — each can be toggled, reordered (**order = priority**), and you can add your own prefix (deletable; built-ins can only be disabled).
+- **Fails over instead of hanging**: on a non-2xx response, a request error, **12 seconds without data**, or fewer bytes than announced, the app switches to the next channel automatically.
+- **Tuned to your eyes**: five font scales (0.9×–1.3×) applied to the whole UI, a changeable download folder, and one-click cache clearing with the freed size reported.
+
+> **Platform Note: this is a native macOS app (SwiftUI + AppKit, packaged as `.app` / `.dmg`). There is no Windows / Linux build.**
+
+### Quick start
+
+1. Download `12-GHMirror-1.0.5-universal.dmg` from [Releases](https://github.com/hwl513782273/GHMirror/releases/latest).
+2. Open the DMG and drag `GitHub镜像下载器.app` into "Applications".
+3. First launch: right-click → Open (or run `xattr -dr com.apple.quarantine "/Applications/GitHub镜像下载器.app"`).
+4. Type a repo or keyword in the search field, pick a release and a file on the right, then click "下载所选文件".
+
+Build from source (requires macOS 12+ and the Xcode command line tools; the script builds arm64 and x86_64 and lipo-combines them):
+
+```
+./build.sh
+```
+
+Package the DMG (requires `hdiutil`, shipped with macOS):
+
+```
+./make_dmg.sh
+```
+
+### Choose a macOS build
+
+- **Apple Silicon and Intel — Recommended**: download `12-GHMirror-1.0.5-universal.dmg` (universal binary, one package for both architectures, minimum macOS 12.0).
+- Only the universal build is published, so there is no arm64 / x86_64 split to choose wrongly.
+
+> The DMG is ad-hoc signed and **not notarized**. Right-click → Open on first launch to pass Gatekeeper.
+
+> Release naming format: `minimum-macOS-version-GHMirror-version-arch` (e.g. `12-GHMirror-1.0.5-universal.dmg`).
+
+### Supported features
+
+| Category | Item | Description |
+|----------|------|-------------|
+| Search | owner/repo | Jumps straight to one repo, unaffected by fork filtering or search indexing |
+| Search | GitHub URL | Paste a repo homepage address; owner/repo is parsed automatically |
+| Search | Keyword | GitHub search API, top 50 results re-sorted by stars |
+| Search | Include forks | Off by default (GitHub excludes forks); when on, adds `fork:true` and tags result rows with `FORK` |
+| Download | Mirror acceleration | Three built-in mirrors plus direct GitHub; toggle, reorder, add or delete custom prefixes |
+| Download | Single file | One asset selected at a time, DMGs sorted first, size shown inline |
+| Download | Progress and speed | Speed above the bar; downloaded / total / ETA / current channel below it |
+| Download | Auto failover | Non-2xx, request error, 12 s of silence, or short byte count all trigger the next channel |
+| Info | OS requirement chips | Platform / architecture / minimum version inferred from file name and release notes, left blank when unknown |
+| UI | Fonts and cache | Five font scales, custom download folder, one-click cache clearing with freed size |
+
+### Why this tool
+
+- 🔍 **Findable or it doesn't count**: star-sorted by default, plus an "include forks" switch — your own fork being missing is GitHub's default filter, not a typo in your keyword.
+- 🧭 **Order is priority**: mirrors are an ordered list, not three hard-coded entries; put direct GitHub first if you want it tried first.
+- 🚦 **Dead after 12 seconds**: a stalled mirror never blocks the download; no data for 12 s means the next channel takes over.
+- 📏 **Check requirements first**: chips like `macOS 12+`, `arm64`, `Universal` sit right on the asset row.
+- 🧩 **Native, zero dependencies**: SwiftUI + AppKit compiled directly — no Electron, no Python runtime, a ~2 MB DMG.
+- 🪶 **Leaves your files alone**: cache clearing only touches the app's own browsing cache and unfinished chunks.
+
+### Known limitations
+
+- **OS requirements are inferred**: GitHub assets carry no "minimum OS" field. The chips come from the file name and the release-notes body; when the author wrote nothing, only the platform is shown (e.g. `macOS`) — that is expected behaviour, not a bug. For certainty, inspect the app's `LSMinimumSystemVersion` after downloading.
+- **Release assets only**: repos that publish source code without binary attachments will show "该版本没有上传附件".
+- **API quotas apply**: 60 requests/hour unauthenticated and 10 searches/minute; a live counter is shown in the title bar and a GitHub token raises it to 5000/hour.
+- **Mirrors are third-party**: their availability is not guaranteed. Disable them or add your own prefix — any `https://.../` prefix works.
+
+## 隐私与安全 / Privacy and security
+
+- 所有搜索、解析与下载都在本机完成，不上传任何仓库、文件或使用数据；网络请求只发往 `api.github.com` 与你选择的下载通道 / All searching, parsing, and downloading happen locally. The only outbound traffic goes to `api.github.com` and the download channel you selected.
+- 若填写 GitHub Token，它只保存在本机偏好设置中，且只用于 `api.github.com` 请求，**不会**发送给任何镜像 / A GitHub token, if provided, is stored in local preferences only and is sent solely to `api.github.com` — never to a mirror.
+- 应用为 ad-hoc 签名、**未公证（notarized）**，请仅从本仓库 Releases 获取，并在首次打开时右键放行 / The app is ad-hoc signed and not notarized. Please obtain it only from this repository's Releases and right-click → Open on first launch.
+
+## 许可证 / License
+
+> **MIT License** — 版权归 **banqiu** 所有（2026）。
+>
+> - 允许个人与商业免费使用、修改、再分发，须保留版权与许可声明。
+> - 完整条款见 [LICENSE](https://github.com/hwl513782273/GHMirror/blob/main/LICENSE)。
+
+## 支持 / Support
+
+GHMirror 是一款免费开源的小工具，基于 MIT 许可发布，无广告、无遥测。如果你也觉得 GitHub 原速下载太慢，欢迎点个 Star，或者提 Issue / PR 让它更好用 —— 纯自愿。 GHMirror is free, open-source, and ad-free. If GitHub's raw download speed frustrates you too, a Star or an issue/PR is warmly welcome — entirely optional.

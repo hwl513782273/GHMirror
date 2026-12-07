@@ -1,0 +1,7 @@
+# 构建产物与临时文件不进仓库（只跟踪源码与脚本）
+build/
+*.dmg
+*.icns
+*.iconset/
+staging/
+.DS_Store
