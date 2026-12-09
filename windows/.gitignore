@@ -1,0 +1,5 @@
+# Windows 版构建产物与依赖不进仓库
+node_modules/
+dist/
+.cache/
+*.log

@@ -1,0 +1,50 @@
+{
+  "name": "ghmirror",
+  "productName": "GHMirror",
+  "version": "1.1.0",
+  "description": "GHMirror - GitHub Releases mirror-accelerated downloader for Windows",
+  "main": "main.js",
+  "author": "banqiu",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win --x64 --arm64 --ia32"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.banqiu.ghmirror",
+    "productName": "GHMirror",
+    "copyright": "Copyright © 2026 banqiu. Released under the MIT License.",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "renderer/**/*",
+      "assets/icon.png"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64",
+            "ia32"
+          ]
+        }
+      ]
+    },
+    "artifactName": "GHMirror-${version}-win-${arch}.zip",
+    "compression": "normal"
+  }
+}

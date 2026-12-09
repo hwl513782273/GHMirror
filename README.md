@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-macOS%2012%2B-black" alt="platform">
-  <img src="https://img.shields.io/badge/arch-universal-blue" alt="arch">
-  <img src="https://img.shields.io/badge/engine-SwiftUI-orange" alt="engine">
+  <img src="https://img.shields.io/badge/platform-macOS%2012%2B%20%7C%20Windows%2010%2B-black" alt="platform">
+  <img src="https://img.shields.io/badge/arch-universal%20%7C%20x64%2Farm64%2Fx86-blue" alt="arch">
+  <img src="https://img.shields.io/badge/engine-SwiftUI%20%7C%20Electron-orange" alt="engine">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
 </p>
 <p align="center">
@@ -43,15 +43,25 @@
 - **镜像说了算**：内置 `ghfast.top`、`gh-proxy.com`、`ghproxy.net` 三条加速镜像与 GitHub 直连，**都能单独开关、上下排序（顺序即优先级）**，还能手动添加自己的镜像前缀（可删除，内置通道只能停用）。
 - **失败自动换道，不傻等**：某个通道报错、**12 秒无数据**、或落盘字节少于声明大小（拿到的是错误页），自动切下一条；进度条上方直接显示实时速度。
 - **界面按你的眼睛调**：字体五档（0.9×–1.3×）全界面等比例缩放、下载目录可换、一键清除缓存（HTTP/头像缓存 + 应用缓存 + 未完成分片）。
+- **Windows 版功能对齐**：同一套交互与下载内核用 Electron 重写，搜索结果、附件徽标、通道管理、进度与速度全部一致，并提供 x64 / arm64 / ia32 三个便携包。
 
-> **平台说明 Platform Note：本工具为 macOS 原生应用（SwiftUI + AppKit，打包为 `.app` / `.dmg`），暂无 Windows / Linux 版本。**
+> **平台说明 Platform Note：macOS 版为原生应用（SwiftUI + AppKit，`.app` / `.dmg`）；Windows 版为同功能的 Electron 重写（便携 zip，x64 / arm64 / ia32 三架构）；暂无 Linux 版本。**
 
 ### 快速开始
 
-1. 在 [Releases](https://github.com/hwl513782273/GHMirror/releases/latest) 下载 `12-GHMirror-1.0.5-universal.dmg`。
+**macOS**
+
+1. 在 [Releases](https://github.com/hwl513782273/GHMirror/releases/latest) 下载 `12-GHMirror-1.1.0-universal.dmg`。
 2. 打开 DMG，把 `GitHub镜像下载器.app` 拖入「应用程序」。
 3. 首次打开：右键 → 打开（或终端执行 `xattr -dr com.apple.quarantine "/Applications/GitHub镜像下载器.app"`）。
 4. 顶部搜索框输入仓库或关键词 → 右侧选版本与文件 → 点「下载所选文件」。
+
+**Windows**
+
+1. 按机器架构下载 `GHMirror-1.1.0-win-x64.zip`（多数 64 位 Windows）、`win-arm64.zip`（Windows on Arm）或 `win-ia32.zip`（32 位 Windows）。
+2. 解压到任意目录（例如 `D:\Tools\GHMirror`），双击 `GHMirror.exe` 运行，无需安装。
+3. 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」。
+4. 操作与 macOS 版一致：搜索 → 选版本与文件 → 下载。
 
 从源码构建（需 macOS 12+ 与 Xcode 命令行工具，脚本会同时编 arm64 与 x86_64 再合成 universal）：
 
@@ -63,6 +73,15 @@
 
 ```
 ./make_dmg.sh
+```
+
+构建 Windows 版（需 Node.js 18+，在任意平台交叉打包）：
+
+```
+cd windows
+npm install
+npm start          # 本地调试（Windows 上直接跑）
+npm run dist       # 产出 x64 / arm64 / ia32 三个便携 zip
 ```
 
 ### macOS 版本选择
@@ -104,6 +123,7 @@
 - **只处理 Release 附件**：仓库只发源码、没上传二进制时，会明确提示「该版本没有上传附件」。
 - **API 有额度**：未登录 60 次/小时、搜索 10 次/分钟，顶部有实时配额；在设置里填 GitHub Token 可提到 5000 次/小时。
 - **镜像依赖第三方**：镜像可用性不由本工具保证，可在设置里停用或换成自己的前缀（任何 `https://.../` 形式的前缀都能用）。
+- **Windows 包未签名**：三个 zip 都没做代码签名，首次运行会被 SmartScreen 拦一次；另外请按机器架构选包（32 位系统用 `ia32`，Arm 设备用 `arm64`），选错会直接无法启动。
 
 ## English
 
@@ -116,7 +136,7 @@
 - **Fails over instead of hanging**: on a non-2xx response, a request error, **12 seconds without data**, or fewer bytes than announced, the app switches to the next channel automatically.
 - **Tuned to your eyes**: five font scales (0.9×–1.3×) applied to the whole UI, a changeable download folder, and one-click cache clearing with the freed size reported.
 
-> **Platform Note: this is a native macOS app (SwiftUI + AppKit, packaged as `.app` / `.dmg`). There is no Windows / Linux build.**
+> **Platform Note: the macOS build is native (SwiftUI + AppKit, `.app` / `.dmg`); the Windows build is an Electron rewrite with the same features (portable zip for x64 / arm64 / ia32). There is no Linux build.**
 
 ### Quick start
 
@@ -176,10 +196,11 @@ Package the DMG (requires `hdiutil`, shipped with macOS):
 - **Release assets only**: repos that publish source code without binary attachments will show "该版本没有上传附件".
 - **API quotas apply**: 60 requests/hour unauthenticated and 10 searches/minute; a live counter is shown in the title bar and a GitHub token raises it to 5000/hour.
 - **Mirrors are third-party**: their availability is not guaranteed. Disable them or add your own prefix — any `https://.../` prefix works.
+- **The Windows zips are unsigned**: SmartScreen will warn once on first run, and you must pick the package matching your CPU architecture (`ia32` for 32-bit systems, `arm64` for Arm devices).
 
 ## 隐私与安全 / Privacy and security
 
-- 所有搜索、解析与下载都在本机完成，不上传任何仓库、文件或使用数据；网络请求只发往 `api.github.com` 与你选择的下载通道 / All searching, parsing, and downloading happen locally. The only outbound traffic goes to `api.github.com` and the download channel you selected.
+- 所有搜索、解析与下载都在本机完成（macOS 与 Windows 版行为一致），不上传任何仓库、文件或使用数据；网络请求只发往 `api.github.com` 与你选择的下载通道 / All searching, parsing, and downloading happen locally. The only outbound traffic goes to `api.github.com` and the download channel you selected.
 - 若填写 GitHub Token，它只保存在本机偏好设置中，且只用于 `api.github.com` 请求，**不会**发送给任何镜像 / A GitHub token, if provided, is stored in local preferences only and is sent solely to `api.github.com` — never to a mirror.
 - 应用为 ad-hoc 签名、**未公证（notarized）**，请仅从本仓库 Releases 获取，并在首次打开时右键放行 / The app is ad-hoc signed and not notarized. Please obtain it only from this repository's Releases and right-click → Open on first launch.
 
