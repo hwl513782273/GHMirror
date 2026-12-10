@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-macOS%2012%2B%20%7C%20Windows%2010%2B-black" alt="platform">
+  <img src="https://img.shields.io/badge/platform-macOS%2012%2B%20%7C%20Windows%2010%2B%20%7C%20Android%208%2B-black" alt="platform">
   <img src="https://img.shields.io/badge/arch-universal%20%7C%20x64%2Farm64%2Fx86-blue" alt="arch">
-  <img src="https://img.shields.io/badge/engine-SwiftUI%20%7C%20Electron-orange" alt="engine">
+  <img src="https://img.shields.io/badge/engine-SwiftUI%20%7C%20Electron%20%7C%20WebView-orange" alt="engine">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
 </p>
 <p align="center">
@@ -45,7 +45,7 @@
 - **界面按你的眼睛调**：字体五档（0.9×–1.3×）全界面等比例缩放、下载目录可换、一键清除缓存（HTTP/头像缓存 + 应用缓存 + 未完成分片）。
 - **Windows 版功能对齐**：同一套交互与下载内核用 Electron 重写，搜索结果、附件徽标、通道管理、进度与速度全部一致，并提供 x64 / arm64 / ia32 三个便携包。
 
-> **平台说明 Platform Note：macOS 版为原生应用（SwiftUI + AppKit，`.app` / `.dmg`）；Windows 版为同功能的 Electron 重写（便携 zip，x64 / arm64 / ia32 三架构）；暂无 Linux 版本。**
+> **平台说明 Platform Note：macOS 版为原生应用（SwiftUI + AppKit，`.app` / `.dmg`）；Windows 版为同功能的 Electron 重写（便携 zip，x64 / arm64 / ia32 三架构）；Android 版为 WebView 壳 + 原生下载内核（APK，Android 8.0+）；暂无 Linux 版本。**
 
 ### 快速开始
 
@@ -62,6 +62,13 @@
 2. 解压到任意目录（例如 `D:\Tools\GHMirror`），双击 `GHMirror.exe` 运行，无需安装。
 3. 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」。
 4. 操作与 macOS 版一致：搜索 → 选版本与文件 → 下载。
+
+**Android**
+
+1. 下载 `GHMirror-1.1.0-android.apk`（约 0.4 MB，Android 8.0 及以上）。
+2. 点开安装，若提示「未知来源」需在系统设置里允许本次安装。
+3. 打开后搜索仓库 → 点进详情 → 选文件 → 下载；文件保存到系统 `下载/GHMirror`。
+4. 下载中可切后台，返回后进度仍在；完成可在「在文件夹显示」里查看。
 
 从源码构建（需 macOS 12+ 与 Xcode 命令行工具，脚本会同时编 arm64 与 x86_64 再合成 universal）：
 
@@ -84,14 +91,37 @@ npm start          # 本地调试（Windows 上直接跑）
 npm run dist       # 产出 x64 / arm64 / ia32 三个便携 zip
 ```
 
+构建 Android 版（需 Android SDK build-tools + JDK，不用 Gradle）：
+
+```
+cd android
+./make_keystore.sh   # 首次生成自签名密钥库
+./build.sh           # 产出 GHMirror-x.y.z-android.apk
+```
+
 ### macOS 版本选择
 
-- **Apple Silicon 与 Intel 通用 — 推荐**：下载 `12-GHMirror-1.0.5-universal.dmg`（universal 二进制，两个架构同一份包，最低 macOS 12.0）。
+- **Apple Silicon 与 Intel 通用 — 推荐**：下载 `12-GHMirror-1.1.0-universal.dmg`（universal 二进制，两个架构同一份包，最低 macOS 12.0）。
 - 本项目目前只发布 universal 一个档位，没有单独的 arm64 / x86_64 分包，减少选错的可能。
 
 > 该 DMG 为 ad-hoc 签名、**未公证（notarized）**，首次打开请右键「打开」放行 Gatekeeper。
 
-> 仓库「发行版 / Releases」的命名格式为：`支持最低版本-GHMirror-版本-架构`（如 `12-GHMirror-1.0.5-universal.dmg`）。第一段数字为该包实际支持的最低 macOS 版本号。
+> 仓库「发行版 / Releases」的命名格式为：`支持最低版本-GHMirror-版本-架构`（如 `12-GHMirror-1.1.0-universal.dmg`）。第一段数字为该包实际支持的最低 macOS 版本号。
+
+### Windows 版本
+
+- **三个架构独立打包，全部是便携版**：解压到任意目录双击 `GHMirror.exe` 即可，不写注册表、不需要管理员权限、不生成卸载残留。
+- `win-x64`：绝大多数 64 位 Windows 10 / 11（推荐）；`win-arm64`：Windows on Arm 设备；`win-ia32`：32 位 Windows 10。
+- 与 macOS 版同一套交互与下载内核（Electron 重写）：搜索结果排序、含 Fork、附件系统要求徽标、通道开关 / 排序 / 自定义、进度条上方实时速度、失败自动换道、字体五档、清除缓存。
+- 未做代码签名，首次运行 SmartScreen 会提示「Windows 已保护你的电脑」，点「更多信息 → 仍要运行」。
+
+### Android 版本
+
+- **单个通用 APK**（约 0.4 MB，minSdk 24 = Android 8.0，targetSdk 34），手机与平板通用。
+- 界面是同一套 HTML/CSS/JS 的**移动端单列布局**：列表点进详情整屏滑入，返回键退出；字体五档、通道排序、清除缓存与桌面版一致。
+- **下载直接落到系统「下载 / GHMirror」**：Android 10+ 走 MediaStore（免存储权限），9 及以下才申请写权限。同名文件自动改名为 `名字 (1).扩展名`。
+- 下载过程带 12 秒无数据看门狗：卡住立即断开换下一个镜像，不会一直挂在 0 B/s。
+- APK 使用仓库内自签名密钥（`android/ghmirror-release.jks`），首次安装需允许「未知来源」。
 
 ### 支持的功能
 
@@ -124,6 +154,7 @@ npm run dist       # 产出 x64 / arm64 / ia32 三个便携 zip
 - **API 有额度**：未登录 60 次/小时、搜索 10 次/分钟，顶部有实时配额；在设置里填 GitHub Token 可提到 5000 次/小时。
 - **镜像依赖第三方**：镜像可用性不由本工具保证，可在设置里停用或换成自己的前缀（任何 `https://.../` 形式的前缀都能用）。
 - **Windows 包未签名**：三个 zip 都没做代码签名，首次运行会被 SmartScreen 拦一次；另外请按机器架构选包（32 位系统用 `ia32`，Arm 设备用 `arm64`），选错会直接无法启动。
+- **Android 包为自签名**：不是应用商店版本，也不会上架 Google Play；安装需允许「未知来源」。下载落点是固定的 `下载/GHMirror`，应用内不能改到其他目录（Android 的分区存储限制）。
 
 ## English
 
@@ -136,11 +167,11 @@ npm run dist       # 产出 x64 / arm64 / ia32 三个便携 zip
 - **Fails over instead of hanging**: on a non-2xx response, a request error, **12 seconds without data**, or fewer bytes than announced, the app switches to the next channel automatically.
 - **Tuned to your eyes**: five font scales (0.9×–1.3×) applied to the whole UI, a changeable download folder, and one-click cache clearing with the freed size reported.
 
-> **Platform Note: the macOS build is native (SwiftUI + AppKit, `.app` / `.dmg`); the Windows build is an Electron rewrite with the same features (portable zip for x64 / arm64 / ia32). There is no Linux build.**
+> **Platform Note: the macOS build is native (SwiftUI + AppKit, `.app` / `.dmg`); the Windows build is an Electron rewrite with the same features (portable zip for x64 / arm64 / ia32), and the Android build is a WebView shell with a native download core (APK, Android 8.0+). There is no Linux build.**
 
 ### Quick start
 
-1. Download `12-GHMirror-1.0.5-universal.dmg` from [Releases](https://github.com/hwl513782273/GHMirror/releases/latest).
+1. Download `12-GHMirror-1.1.0-universal.dmg` from [Releases](https://github.com/hwl513782273/GHMirror/releases/latest).
 2. Open the DMG and drag `GitHub镜像下载器.app` into "Applications".
 3. First launch: right-click → Open (or run `xattr -dr com.apple.quarantine "/Applications/GitHub镜像下载器.app"`).
 4. Type a repo or keyword in the search field, pick a release and a file on the right, then click "下载所选文件".
@@ -159,12 +190,27 @@ Package the DMG (requires `hdiutil`, shipped with macOS):
 
 ### Choose a macOS build
 
-- **Apple Silicon and Intel — Recommended**: download `12-GHMirror-1.0.5-universal.dmg` (universal binary, one package for both architectures, minimum macOS 12.0).
+- **Apple Silicon and Intel — Recommended**: download `12-GHMirror-1.1.0-universal.dmg` (universal binary, one package for both architectures, minimum macOS 12.0).
 - Only the universal build is published, so there is no arm64 / x86_64 split to choose wrongly.
 
 > The DMG is ad-hoc signed and **not notarized**. Right-click → Open on first launch to pass Gatekeeper.
 
-> Release naming format: `minimum-macOS-version-GHMirror-version-arch` (e.g. `12-GHMirror-1.0.5-universal.dmg`).
+> Release naming format: `minimum-macOS-version-GHMirror-version-arch` (e.g. `12-GHMirror-1.1.0-universal.dmg`).
+
+### Windows builds
+
+- **Three architectures, all portable**: unzip anywhere and run `GHMirror.exe`. No registry writes, no admin rights, no uninstall leftovers.
+- `win-x64` for most 64-bit Windows 10/11, `win-arm64` for Windows on Arm, `win-ia32` for 32-bit Windows 10.
+- Same interaction and download core as the macOS build (Electron rewrite): star sorting, include-forks, OS-requirement chips, channel toggle / reorder / custom mirrors, live speed, automatic failover, five font scales, cache clearing.
+- Not code-signed: SmartScreen may warn on first run — choose "More info → Run anyway".
+
+### Android builds
+
+- **One universal APK** (~0.4 MB, minSdk 24 = Android 8.0, targetSdk 34) for phones and tablets.
+- The UI is the same HTML/CSS/JS in a **single-column mobile layout**: tap a repo to slide in the detail screen, back button returns; five font scales, channel reordering, cache clearing all match the desktop build.
+- **Downloads land in the system `Download/GHMirror` folder**: MediaStore on Android 10+ (no storage permission), legacy write permission only on Android 9 and below. Duplicate names become `name (1).ext`.
+- A 12-second no-data watchdog aborts a stalled mirror and moves to the next one instead of hanging at 0 B/s.
+- Signed with the self-signed key shipped in the repo (`android/ghmirror-release.jks`); the first install requires allowing "unknown sources".
 
 ### Supported features
 
@@ -197,10 +243,11 @@ Package the DMG (requires `hdiutil`, shipped with macOS):
 - **API quotas apply**: 60 requests/hour unauthenticated and 10 searches/minute; a live counter is shown in the title bar and a GitHub token raises it to 5000/hour.
 - **Mirrors are third-party**: their availability is not guaranteed. Disable them or add your own prefix — any `https://.../` prefix works.
 - **The Windows zips are unsigned**: SmartScreen will warn once on first run, and you must pick the package matching your CPU architecture (`ia32` for 32-bit systems, `arm64` for Arm devices).
+- **The Android APK is self-signed**: it is not a store build and will not be published to Google Play; installation requires allowing "unknown sources". Downloads always go to `Download/GHMirror` and cannot be redirected inside the app (scoped storage).
 
 ## 隐私与安全 / Privacy and security
 
-- 所有搜索、解析与下载都在本机完成（macOS 与 Windows 版行为一致），不上传任何仓库、文件或使用数据；网络请求只发往 `api.github.com` 与你选择的下载通道 / All searching, parsing, and downloading happen locally. The only outbound traffic goes to `api.github.com` and the download channel you selected.
+- 所有搜索、解析与下载都在本机完成（macOS / Windows / Android 三端行为一致），不上传任何仓库、文件或使用数据；网络请求只发往 `api.github.com` 与你选择的下载通道 / All searching, parsing, and downloading happen locally on all three platforms. The only outbound traffic goes to `api.github.com` and the download channel you selected.
 - 若填写 GitHub Token，它只保存在本机偏好设置中，且只用于 `api.github.com` 请求，**不会**发送给任何镜像 / A GitHub token, if provided, is stored in local preferences only and is sent solely to `api.github.com` — never to a mirror.
 - 应用为 ad-hoc 签名、**未公证（notarized）**，请仅从本仓库 Releases 获取，并在首次打开时右键放行 / The app is ad-hoc signed and not notarized. Please obtain it only from this repository's Releases and right-click → Open on first launch.
 

@@ -1,0 +1,4 @@
+# 构建中间产物与 APK 不进仓库（APK 走 Release 资产）
+build/
+*.apk
+*.idsig
