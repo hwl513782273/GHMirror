@@ -72,7 +72,7 @@
 
 **iPhone / iPad（网页版）**
 
-1. 部署好 `web/` 目录后（见下方「网页版 / iOS」），用 Safari 打开地址。
+1. 部署好 `docs/` 目录后（见下方「网页版 / iOS」），用 Safari 打开地址。
 2. 点分享按钮 → 「添加到主屏幕」，之后像 App 一样全屏打开。
 3. 搜索仓库 → 点进详情 → 选文件 → 点「交给系统下载」。
 4. 文件会存到系统「文件」App 的「下载」里；若某个镜像失败，用旁边的通道下拉换一个重试。
@@ -132,10 +132,10 @@ cd android
 
 ### 网页版 / iOS（PWA）
 
-- `web/` 是一套纯静态文件，**不需要服务器、不需要签名**：Safari / 浏览器打开后可用「添加到主屏幕」当 App 用，iPhone、iPad 与桌面浏览器通吃。
+- `docs/` 是一套纯静态文件，**不需要服务器、不需要签名**：Safari / 浏览器打开后可用「添加到主屏幕」当 App 用，iPhone、iPad 与桌面浏览器通吃。
 - 搜索、版本列表、附件系统要求徽标、通道开关 / 排序 / 自定义全部与桌面版一致，同一套代码（`bridge.js` 把 Electron / Android 的桥换成浏览器 `fetch` + `localStorage`）。
 - **下载由系统接管**：点「交给系统下载」后浏览器把文件下到系统的「文件 / 下载」目录；应用内拿不到进度与速度，**也无法自动换道** —— 失败时用按钮旁的通道下拉换一个镜像重试。
-- 部署方式（任选）：把 `web/` 作为 GitHub Pages 源（仓库 Settings → Pages → Branch `main` → 目录 `/web` → Save），或本地 `cd web && python3 -m http.server 8000` 起一个静态服务。
+- 部署方式（任选）：把 `docs/` 作为 GitHub Pages 源（仓库 Settings → Pages → Branch `main` → 目录 `/docs` → Save），或本地 `cd docs && python3 -m http.server 8000` 起一个静态服务。
 
 ### 支持的功能
 
@@ -229,10 +229,10 @@ Package the DMG (requires `hdiutil`, shipped with macOS):
 
 ### Web / iOS (PWA)
 
-- `web/` is a set of static files: **no server and no code signing required**. Open it in Safari / any browser and use "Add to Home Screen" to run it full screen on iPhone, iPad, or desktop.
+- `docs/` is a set of static files: **no server and no code signing required**. Open it in Safari / any browser and use "Add to Home Screen" to run it full screen on iPhone, iPad, or desktop.
 - Search, release list, OS-requirement chips, and channel toggle / reorder / custom mirrors all match the desktop build — same code base, with `bridge.js` swapping Electron / Android IPC for browser `fetch` + `localStorage`.
 - **Downloads are handed to the system**: "交给系统下载" lets the browser save the file into the system Files / Downloads folder. Progress and speed are not visible inside the app, and **automatic failover is not possible** — use the channel dropdown next to the button to retry with another mirror.
-- Deploy either by pointing GitHub Pages at `web/` (Settings → Pages → branch `main` → folder `/web`), or locally with `cd web && python3 -m http.server 8000`.
+- Deploy either by pointing GitHub Pages at `docs/` (Settings → Pages → branch `main` → folder `/docs`), or locally with `cd docs && python3 -m http.server 8000`.
 
 ### Supported features
 
