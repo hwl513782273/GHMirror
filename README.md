@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-macOS%2012%2B%20%7C%20Windows%2010%2B%20%7C%20Android%208%2B-black" alt="platform">
+  <img src="https://img.shields.io/badge/platform-macOS%2012%2B%20%7C%20Windows%2010%2B%20%7C%20Android%208%2B%20%7C%20iOS-black" alt="platform">
   <img src="https://img.shields.io/badge/arch-universal%20%7C%20x64%2Farm64%2Fx86-blue" alt="arch">
   <img src="https://img.shields.io/badge/engine-SwiftUI%20%7C%20Electron%20%7C%20WebView-orange" alt="engine">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
@@ -45,7 +45,7 @@
 - **界面按你的眼睛调**：字体五档（0.9×–1.3×）全界面等比例缩放、下载目录可换、一键清除缓存（HTTP/头像缓存 + 应用缓存 + 未完成分片）。
 - **Windows 版功能对齐**：同一套交互与下载内核用 Electron 重写，搜索结果、附件徽标、通道管理、进度与速度全部一致，并提供 x64 / arm64 / ia32 三个便携包。
 
-> **平台说明 Platform Note：macOS 版为原生应用（SwiftUI + AppKit，`.app` / `.dmg`）；Windows 版为同功能的 Electron 重写（便携 zip，x64 / arm64 / ia32 三架构）；Android 版为 WebView 壳 + 原生下载内核（APK，Android 8.0+）；暂无 Linux 版本。**
+> **平台说明 Platform Note：macOS 版为原生应用（SwiftUI + AppKit，`.app` / `.dmg`）；Windows 版为同功能的 Electron 重写（便携 zip，x64 / arm64 / ia32 三架构）；Android 版为 WebView 壳 + 原生下载内核（APK，Android 8.0+）；iOS 与 iPadOS 走网页版（PWA，添加到主屏幕即可）；暂无 Linux 版本。**
 
 ### 快速开始
 
@@ -69,6 +69,13 @@
 2. 点开安装，若提示「未知来源」需在系统设置里允许本次安装。
 3. 打开后搜索仓库 → 点进详情 → 选文件 → 下载；文件保存到系统 `下载/GHMirror`。
 4. 下载中可切后台，返回后进度仍在；完成可在「在文件夹显示」里查看。
+
+**iPhone / iPad（网页版）**
+
+1. 部署好 `web/` 目录后（见下方「网页版 / iOS」），用 Safari 打开地址。
+2. 点分享按钮 → 「添加到主屏幕」，之后像 App 一样全屏打开。
+3. 搜索仓库 → 点进详情 → 选文件 → 点「交给系统下载」。
+4. 文件会存到系统「文件」App 的「下载」里；若某个镜像失败，用旁边的通道下拉换一个重试。
 
 从源码构建（需 macOS 12+ 与 Xcode 命令行工具，脚本会同时编 arm64 与 x86_64 再合成 universal）：
 
@@ -123,6 +130,13 @@ cd android
 - 下载过程带 12 秒无数据看门狗：卡住立即断开换下一个镜像，不会一直挂在 0 B/s。
 - APK 使用仓库内自签名密钥（`android/ghmirror-release.jks`），首次安装需允许「未知来源」。
 
+### 网页版 / iOS（PWA）
+
+- `web/` 是一套纯静态文件，**不需要服务器、不需要签名**：Safari / 浏览器打开后可用「添加到主屏幕」当 App 用，iPhone、iPad 与桌面浏览器通吃。
+- 搜索、版本列表、附件系统要求徽标、通道开关 / 排序 / 自定义全部与桌面版一致，同一套代码（`bridge.js` 把 Electron / Android 的桥换成浏览器 `fetch` + `localStorage`）。
+- **下载由系统接管**：点「交给系统下载」后浏览器把文件下到系统的「文件 / 下载」目录；应用内拿不到进度与速度，**也无法自动换道** —— 失败时用按钮旁的通道下拉换一个镜像重试。
+- 部署方式（任选）：把 `web/` 作为 GitHub Pages 源（仓库 Settings → Pages → Branch `main` → 目录 `/web` → Save），或本地 `cd web && python3 -m http.server 8000` 起一个静态服务。
+
 ### 支持的功能
 
 | 类别 | 项目 | 说明 |
@@ -154,6 +168,7 @@ cd android
 - **API 有额度**：未登录 60 次/小时、搜索 10 次/分钟，顶部有实时配额；在设置里填 GitHub Token 可提到 5000 次/小时。
 - **镜像依赖第三方**：镜像可用性不由本工具保证，可在设置里停用或换成自己的前缀（任何 `https://.../` 形式的前缀都能用）。
 - **Windows 包未签名**：三个 zip 都没做代码签名，首次运行会被 SmartScreen 拦一次；另外请按机器架构选包（32 位系统用 `ia32`，Arm 设备用 `arm64`），选错会直接无法启动。
+- **网页版有功能边界**：浏览器不允许跨域读取下载字节流（GitHub 资产与镜像站都没有 CORS 头），所以没有自绘进度条与自动换道；下载交给自己系统的下载器，进度在浏览器/系统里看。iOS 上文件落在「文件」App 的「下载」目录。
 - **Android 包为自签名**：不是应用商店版本，也不会上架 Google Play；安装需允许「未知来源」。下载落点是固定的 `下载/GHMirror`，应用内不能改到其他目录（Android 的分区存储限制）。
 
 ## English
@@ -167,7 +182,7 @@ cd android
 - **Fails over instead of hanging**: on a non-2xx response, a request error, **12 seconds without data**, or fewer bytes than announced, the app switches to the next channel automatically.
 - **Tuned to your eyes**: five font scales (0.9×–1.3×) applied to the whole UI, a changeable download folder, and one-click cache clearing with the freed size reported.
 
-> **Platform Note: the macOS build is native (SwiftUI + AppKit, `.app` / `.dmg`); the Windows build is an Electron rewrite with the same features (portable zip for x64 / arm64 / ia32), and the Android build is a WebView shell with a native download core (APK, Android 8.0+). There is no Linux build.**
+> **Platform Note: the macOS build is native (SwiftUI + AppKit, `.app` / `.dmg`); the Windows build is an Electron rewrite with the same features (portable zip for x64 / arm64 / ia32), the Android build is a WebView shell with a native download core (APK, Android 8.0+), and iOS / iPadOS use the web PWA (add to Home Screen). There is no Linux build.**
 
 ### Quick start
 
@@ -212,6 +227,13 @@ Package the DMG (requires `hdiutil`, shipped with macOS):
 - A 12-second no-data watchdog aborts a stalled mirror and moves to the next one instead of hanging at 0 B/s.
 - Signed with the self-signed key shipped in the repo (`android/ghmirror-release.jks`); the first install requires allowing "unknown sources".
 
+### Web / iOS (PWA)
+
+- `web/` is a set of static files: **no server and no code signing required**. Open it in Safari / any browser and use "Add to Home Screen" to run it full screen on iPhone, iPad, or desktop.
+- Search, release list, OS-requirement chips, and channel toggle / reorder / custom mirrors all match the desktop build — same code base, with `bridge.js` swapping Electron / Android IPC for browser `fetch` + `localStorage`.
+- **Downloads are handed to the system**: "交给系统下载" lets the browser save the file into the system Files / Downloads folder. Progress and speed are not visible inside the app, and **automatic failover is not possible** — use the channel dropdown next to the button to retry with another mirror.
+- Deploy either by pointing GitHub Pages at `web/` (Settings → Pages → branch `main` → folder `/web`), or locally with `cd web && python3 -m http.server 8000`.
+
 ### Supported features
 
 | Category | Item | Description |
@@ -243,6 +265,7 @@ Package the DMG (requires `hdiutil`, shipped with macOS):
 - **API quotas apply**: 60 requests/hour unauthenticated and 10 searches/minute; a live counter is shown in the title bar and a GitHub token raises it to 5000/hour.
 - **Mirrors are third-party**: their availability is not guaranteed. Disable them or add your own prefix — any `https://.../` prefix works.
 - **The Windows zips are unsigned**: SmartScreen will warn once on first run, and you must pick the package matching your CPU architecture (`ia32` for 32-bit systems, `arm64` for Arm devices).
+- **The web build has a hard boundary**: browsers cannot read cross-origin download streams (neither GitHub assets nor mirrors send CORS headers), so there is no in-app progress bar and no automatic failover. Downloads are delegated to the browser/system downloader; on iOS the file lands in Files → Downloads.
 - **The Android APK is self-signed**: it is not a store build and will not be published to Google Play; installation requires allowing "unknown sources". Downloads always go to `Download/GHMirror` and cannot be redirected inside the app (scoped storage).
 
 ## 隐私与安全 / Privacy and security
