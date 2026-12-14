@@ -165,6 +165,11 @@ ipcMain.handle('gh:search', async (_e, raw) => {
   };
 });
 
+ipcMain.handle('gh:userRepos', async (_e, login) => {
+  const { repos, rate } = await gh.userRepos(login);
+  return { repos, rate };
+});
+
 ipcMain.handle('gh:releases', async (_e, { owner, name }) => {
   const { releases, rate } = await gh.getReleases(owner, name);
   // 给每个附件补上「平台/架构/最低系统」推断结果，渲染进程直接用

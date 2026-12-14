@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('api', {
   // GitHub
   search: (raw) => ipcRenderer.invoke('gh:search', raw),
   releases: (owner, name) => ipcRenderer.invoke('gh:releases', { owner, name }),
+  userRepos: (login) => ipcRenderer.invoke('gh:userRepos', login),
 
   // 下载
   startDownload: (payload) => ipcRenderer.invoke('dl:start', payload),

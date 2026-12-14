@@ -70,6 +70,16 @@ async function searchRepos(query, includeForks) {
   return { repos, total: json.total_count || repos.length, rate };
 }
 
+/**
+ * 某用户的公开项目（最近更新前 100 个）
+ * 调用时机：点列表/详情里的用户名；未登录只返回 public，type=owner 排除组织成员仓库
+ */
+async function userRepos(login) {
+  const url = `https://api.github.com/users/${encodeURIComponent(login)}/repos?sort=updated&direction=desc&per_page=100&type=owner`;
+  const { json, rate } = await apiGet(url);
+  return { repos: Array.isArray(json) ? json : [], rate };
+}
+
 async function getRepo(owner, name) {
   const { json, rate } = await apiGet(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`);
   return { repo: json, rate };
@@ -114,4 +124,4 @@ function parseInput(raw) {
   return { kind: 'query', query: s };
 }
 
-module.exports = { searchRepos, getRepo, getReleases, parseInput };
+module.exports = { searchRepos, getRepo, getReleases, userRepos, parseInput };

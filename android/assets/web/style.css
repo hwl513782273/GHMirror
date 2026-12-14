@@ -397,3 +397,17 @@ select {
   .repo-row { padding: 0.55rem 0.6rem; }
   .empty { padding: 1rem; }
 }
+
+/* ── 用户名可点：打开该用户的公开项目 ─────────────── */
+.user-link {
+  background: transparent; border: 0; padding: 0; margin: 0;
+  font: inherit; color: var(--accent2); cursor: pointer; white-space: nowrap;
+}
+.user-link:hover { text-decoration: underline; }
+.repo-name .sep, .detail-name .sep { color: var(--faint); font-weight: 400; }
+.back-link {
+  background: transparent; border: 0; padding: 0; margin-right: 0.35rem;
+  font-size: 0.6875rem; font-family: inherit; color: var(--accent2); cursor: pointer;
+}
+.back-link:hover { text-decoration: underline; }
+.pane-user { font-size: 0.75rem; font-weight: 600; }

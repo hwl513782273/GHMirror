@@ -265,6 +265,11 @@
     search: (raw) => searchRepos(raw).catch((e) => ({ error: e.message || String(e) })),
     releases: (owner, name) => releases(owner, name).catch((e) => ({ error: e.message || String(e) })),
 
+    /** 某用户公开项目（最近更新前 100 个）：点用户名时调用 */
+    userRepos: (login) => gh(`/users/${encodeURIComponent(login)}/repos?sort=updated&direction=desc&per_page=100&type=owner`)
+      .then((r) => ({ repos: Array.isArray(r.json) ? r.json : [], rate: r.rate }))
+      .catch((e) => ({ error: e.message || String(e) })),
+
     /**
      * 网页版下载：把镜像地址交给系统。
      * 不用 fetch 流式接收，是因为 GitHub 资产与镜像站都没有 CORS 头，浏览器读不到字节。

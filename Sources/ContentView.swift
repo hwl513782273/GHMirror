@@ -14,6 +14,10 @@ struct ContentView: View {
     @State private var searching = false
     @State private var statusText = ""
     @State private var showSettings = false
+    /// 非空 = 当前列表是「某用户的公开项目」（列表头显示 @用户名 + 返回按钮）
+    @State private var userMode: String?
+    /// 进用户页之前的搜索现场（仓库列表 / 选中项 / 状态文字），返回时原样恢复，不重复请求
+    @State private var savedSearch: (repos: [GHRepo], selected: Int?, status: String)?
 
     private var selectedRepo: GHRepo? {
         repos.first { $0.id == selectedID }
@@ -39,13 +43,16 @@ struct ContentView: View {
                              statusText: "输入 owner/repo、GitHub 链接\n或仓库关键词后回车",
                              onOpen: { r in
                                  if let u = URL(string: r.htmlURL) { NSWorkspace.shared.open(u) }
-                             })
+                             },
+                             userLogin: userMode,
+                             onOpenUser: { login in openUser(login) },
+                             onBackToSearch: { backToSearch() })
                     .frame(width: 398)
 
                 Divider().opacity(0.4)
 
                 if let r = selectedRepo {
-                    DetailPane(repo: r, dl: dl).id(r.id)
+                    DetailPane(repo: r, dl: dl, onOpenUser: { login in openUser(login) }).id(r.id)
                 } else {
                     emptyDetail
                 }
@@ -139,6 +146,10 @@ struct ContentView: View {
         }
         if TestHooks.openSettingsAtLaunch() {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showSettings = true }
+        }
+        if let u = TestHooks.openUserAtLaunch() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { openUser(u) }
+            return
         }
         guard let s = TestHooks.autoSearch() else { return }
         query = s
@@ -280,6 +291,52 @@ struct ContentView: View {
         }
     }
 
+    // MARK: - 用户公开项目
+
+    /// 点用户名：拉该用户最近更新的公开项目（前 100 个），列表整体切过去
+    /// 调用时机：列表行的用户名、详情标题的用户名、启动验收钩子
+    private func openUser(_ login: String) {
+        guard !login.isEmpty, login != "-", !searching else { return }
+        if userMode == nil {                        // 只在首次进入时存现场，用户页里再点别的用户名不覆盖
+            savedSearch = (repos, selectedID, statusText)
+        }
+        searching = true
+        repos = []
+        selectedID = nil
+        statusText = "正在获取 @\(login) 的公开项目（最近更新 100 个）…"
+
+        GitHubAPI.shared.userRepos(login: login) { result in
+            searching = false
+            switch result {
+            case .success(let list):
+                userMode = login
+                repos = list
+                selectedID = list.first?.id
+                statusText = list.isEmpty
+                    ? "@\(login) 没有公开项目"
+                    : "@\(login) 的公开项目 \(list.count) 个（按最近更新排序）"
+            case .failure(let e):
+                statusText = "获取 @\(login) 的项目失败：\(e.localizedDescription)"
+            }
+        }
+    }
+
+    /// 从用户项目列表回到之前的搜索结果（有现场就恢复，没有就清空）
+    private func backToSearch() {
+        guard let snap = savedSearch else {
+            userMode = nil
+            repos = []
+            selectedID = nil
+            statusText = ""
+            return
+        }
+        userMode = nil
+        repos = snap.repos
+        selectedID = snap.selected
+        statusText = snap.status
+        savedSearch = nil
+    }
+
     // MARK: - 搜索逻辑
 
     private func doSearch() {
@@ -288,6 +345,8 @@ struct ContentView: View {
 
         repos = []
         selectedID = nil
+        userMode = nil          // 新搜索一律退出「用户项目」视图
+        savedSearch = nil
         searching = true
 
         switch parsed {

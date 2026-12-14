@@ -112,6 +112,27 @@ final class GitHubAPI: ObservableObject {
         }
     }
 
+    /// 某个用户的公开项目（按最近更新，前 100 个）
+    /// 用途：点仓库行/详情标题里的用户名时，列出该用户的全部公开仓库
+    /// 注意：未登录只能拿到 public；type=owner 排除「作为成员」的组织仓库
+    func userRepos(login: String, completion: @escaping (Result<[GHRepo], APIError>) -> Void) {
+        var comps = URLComponents(string: "https://api.github.com/users/\(login)/repos")!
+        comps.queryItems = [
+            URLQueryItem(name: "sort", value: "updated"),
+            URLQueryItem(name: "direction", value: "desc"),
+            URLQueryItem(name: "per_page", value: "100"),
+            URLQueryItem(name: "type", value: "owner")
+        ]
+        request(comps.url!) { (result: Result<[GHRepo], APIError>) in
+            switch result {
+            case .success(let list):
+                completion(.success(list))
+            case .failure(let e):
+                completion(.failure(e))
+            }
+        }
+    }
+
     /// 按 owner/repo 精确获取仓库
     func repo(owner: String, name: String, completion: @escaping (Result<GHRepo, APIError>) -> Void) {
         let url = URL(string: "https://api.github.com/repos/\(owner)/\(name)")!

@@ -6,6 +6,8 @@ import AppKit
 struct DetailPane: View {
     let repo: GHRepo
     @ObservedObject var dl: DownloadManager
+    /// 点用户名查看该用户公开项目（父视图注入；不注入则标题为纯文本）
+    var onOpenUser: ((String) -> Void)? = nil
 
     @State private var releases: [GHRelease] = []
     @State private var loading = false
@@ -74,11 +76,24 @@ struct DetailPane: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text(repo.fullName)
-                    .appFont(15, .bold)
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                Group {
+                    if let openUser = onOpenUser {
+                        // 用户名可点：拉该用户全部公开项目（颜色只给用户名，保留「/仓库名」为正文色）
+                        HStack(spacing: 1) {
+                            Button { openUser(repo.ownerLogin) } label: {
+                                Text(repo.ownerLogin).foregroundStyle(Theme.accent2)
+                            }
+                            .buttonStyle(.plain)
+                            .help("查看 @\(repo.ownerLogin) 的公开项目")
+                            Text("/" + repo.name).foregroundStyle(Theme.text)
+                        }
+                    } else {
+                        Text(repo.fullName).foregroundStyle(Theme.text)
+                    }
+                }
+                .appFont(15, .bold)
+                .lineLimit(1)
+                .truncationMode(.middle)
                 Spacer()
                 HStack(spacing: 3) {
                     Image(systemName: "star.fill").appFont(9).foregroundStyle(Theme.orange)

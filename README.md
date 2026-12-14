@@ -42,6 +42,7 @@
 - **附件一眼看出能不能用**：每个文件带类型徽标（DMG / PKG / ZIP / EXE …），并在文件名后标注 **平台 / 架构 / 最低系统版本**（如 `macOS 12+` `universal`），悬停可看推断依据；DMG 自动排第一、校验文件排最后。
 - **镜像说了算**：内置 `ghfast.top`、`gh-proxy.com`、`ghproxy.net` 三条加速镜像与 GitHub 直连，**都能单独开关、上下排序（顺序即优先级）**，还能手动添加自己的镜像前缀（可删除，内置通道只能停用）。
 - **失败自动换道，不傻等**：某个通道报错、**12 秒无数据**、或落盘字节少于声明大小（拿到的是错误页），自动切下一条；进度条上方直接显示实时速度。
+- **点用户名看该作者的全部项目**：列表行与详情标题里的用户名都可点（蓝青色），点了就切到该用户最近更新的公开项目（前 100 个），点任一项目直接看它的版本与附件；列表头「← 搜索结果」原样返回之前的搜索现场，不重复请求。
 - **界面按你的眼睛调**：字体五档（0.9×–1.3×）全界面等比例缩放、下载目录可换、一键清除缓存（HTTP/头像缓存 + 应用缓存 + 未完成分片）。
 - **Windows 版功能对齐**：同一套交互与下载内核用 Electron 重写，搜索结果、附件徽标、通道管理、进度与速度全部一致，并提供 x64 / arm64 / ia32 三个便携包。
 
@@ -51,21 +52,21 @@
 
 **macOS**
 
-1. 在 [Releases](https://github.com/hwl513782273/GHMirror/releases/latest) 下载 `12-GHMirror-1.1.0-universal.dmg`。
+1. 在 [Releases](https://github.com/hwl513782273/GHMirror/releases/latest) 下载 `12-GHMirror-1.2.0-universal.dmg`。
 2. 打开 DMG，把 `GitHub镜像下载器.app` 拖入「应用程序」。
 3. 首次打开：右键 → 打开（或终端执行 `xattr -dr com.apple.quarantine "/Applications/GitHub镜像下载器.app"`）。
 4. 顶部搜索框输入仓库或关键词 → 右侧选版本与文件 → 点「下载所选文件」。
 
 **Windows**
 
-1. 按机器架构下载 `GHMirror-1.1.0-win-x64.zip`（多数 64 位 Windows）、`win-arm64.zip`（Windows on Arm）或 `win-ia32.zip`（32 位 Windows）。
+1. 按机器架构下载 `GHMirror-1.2.0-win-x64.zip`（多数 64 位 Windows）、`win-arm64.zip`（Windows on Arm）或 `win-ia32.zip`（32 位 Windows）。
 2. 解压到任意目录（例如 `D:\Tools\GHMirror`），双击 `GHMirror.exe` 运行，无需安装。
 3. 首次运行若被 SmartScreen 拦截，点「更多信息 → 仍要运行」。
 4. 操作与 macOS 版一致：搜索 → 选版本与文件 → 下载。
 
 **Android**
 
-1. 下载 `GHMirror-1.1.0-android.apk`（约 0.4 MB，Android 8.0 及以上）。
+1. 下载 `GHMirror-1.2.0-android.apk`（约 0.4 MB，Android 8.0 及以上）。
 2. 点开安装，若提示「未知来源」需在系统设置里允许本次安装。
 3. 打开后搜索仓库 → 点进详情 → 选文件 → 下载；文件保存到系统 `下载/GHMirror`。
 4. 下载中可切后台，返回后进度仍在；完成可在「在文件夹显示」里查看。
@@ -108,12 +109,12 @@ cd android
 
 ### macOS 版本选择
 
-- **Apple Silicon 与 Intel 通用 — 推荐**：下载 `12-GHMirror-1.1.0-universal.dmg`（universal 二进制，两个架构同一份包，最低 macOS 12.0）。
+- **Apple Silicon 与 Intel 通用 — 推荐**：下载 `12-GHMirror-1.2.0-universal.dmg`（universal 二进制，两个架构同一份包，最低 macOS 12.0）。
 - 本项目目前只发布 universal 一个档位，没有单独的 arm64 / x86_64 分包，减少选错的可能。
 
 > 该 DMG 为 ad-hoc 签名、**未公证（notarized）**，首次打开请右键「打开」放行 Gatekeeper。
 
-> 仓库「发行版 / Releases」的命名格式为：`支持最低版本-GHMirror-版本-架构`（如 `12-GHMirror-1.1.0-universal.dmg`）。第一段数字为该包实际支持的最低 macOS 版本号。
+> 仓库「发行版 / Releases」的命名格式为：`支持最低版本-GHMirror-版本-架构`（如 `12-GHMirror-1.2.0-universal.dmg`）。第一段数字为该包实际支持的最低 macOS 版本号。
 
 ### Windows 版本
 
@@ -181,13 +182,14 @@ cd android
 - **Assets tell you if they fit**: every file carries a type badge (DMG / PKG / ZIP / EXE …) plus **platform / architecture / minimum OS** chips (e.g. `macOS 12+`, `universal`), with the inference source on hover.
 - **Mirrors are yours to arrange**: three built-in mirrors (`ghfast.top`, `gh-proxy.com`, `ghproxy.net`) and direct GitHub — each can be toggled, reordered (**order = priority**), and you can add your own prefix (deletable; built-ins can only be disabled).
 - **Fails over instead of hanging**: on a non-2xx response, a request error, **12 seconds without data**, or fewer bytes than announced, the app switches to the next channel automatically.
+- **Click a username to see all of that owner's projects**: usernames in list rows and the detail title are clickable (cyan); the list switches to that user's 100 most recently updated public repos, and clicking any of them loads its releases directly. The "← Search results" link restores the previous search state without re-requesting.
 - **Tuned to your eyes**: five font scales (0.9×–1.3×) applied to the whole UI, a changeable download folder, and one-click cache clearing with the freed size reported.
 
 > **Platform Note: the macOS build is native (SwiftUI + AppKit, `.app` / `.dmg`); the Windows build is an Electron rewrite with the same features (portable zip for x64 / arm64 / ia32), the Android build is a WebView shell with a native download core (APK, Android 8.0+), and iOS / iPadOS use the web PWA (add to Home Screen). There is no Linux build.**
 
 ### Quick start
 
-1. Download `12-GHMirror-1.1.0-universal.dmg` from [Releases](https://github.com/hwl513782273/GHMirror/releases/latest).
+1. Download `12-GHMirror-1.2.0-universal.dmg` from [Releases](https://github.com/hwl513782273/GHMirror/releases/latest).
 2. Open the DMG and drag `GitHub镜像下载器.app` into "Applications".
 3. First launch: right-click → Open (or run `xattr -dr com.apple.quarantine "/Applications/GitHub镜像下载器.app"`).
 4. Type a repo or keyword in the search field, pick a release and a file on the right, then click "下载所选文件".
@@ -206,12 +208,12 @@ Package the DMG (requires `hdiutil`, shipped with macOS):
 
 ### Choose a macOS build
 
-- **Apple Silicon and Intel — Recommended**: download `12-GHMirror-1.1.0-universal.dmg` (universal binary, one package for both architectures, minimum macOS 12.0).
+- **Apple Silicon and Intel — Recommended**: download `12-GHMirror-1.2.0-universal.dmg` (universal binary, one package for both architectures, minimum macOS 12.0).
 - Only the universal build is published, so there is no arm64 / x86_64 split to choose wrongly.
 
 > The DMG is ad-hoc signed and **not notarized**. Right-click → Open on first launch to pass Gatekeeper.
 
-> Release naming format: `minimum-macOS-version-GHMirror-version-arch` (e.g. `12-GHMirror-1.1.0-universal.dmg`).
+> Release naming format: `minimum-macOS-version-GHMirror-version-arch` (e.g. `12-GHMirror-1.2.0-universal.dmg`).
 
 ### Windows builds
 

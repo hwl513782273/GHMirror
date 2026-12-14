@@ -45,6 +45,15 @@ enum TestHooks {
         return true
     }
 
+    /// 启动即打开某个用户的公开项目列表（仅验收用）：环境变量 OPEN_USER 或 defaults testOpenUser
+    static func openUserAtLaunch() -> String? {
+        if let v = ProcessInfo.processInfo.environment["OPEN_USER"], !v.isEmpty { return v }
+        let d = UserDefaults.standard
+        guard let v = d.string(forKey: "testOpenUser"), !v.isEmpty else { return nil }
+        d.removeObject(forKey: "testOpenUser")
+        return v
+    }
+
     /// 启动即弹「关于」（仅验收用）
     static func openAboutAtLaunch() -> Bool {
         if ProcessInfo.processInfo.environment["OPEN_ABOUT"] == "1" { return true }

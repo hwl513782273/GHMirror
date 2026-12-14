@@ -176,6 +176,21 @@ public class GithubApi {
         return out;
     }
 
+    /** 某用户的公开项目（最近更新前 100 个）；未登录只返回 public，type=owner 排除组织成员仓库 */
+    public JSONObject userRepos(String login) throws Exception {
+        String url = "https://api.github.com/users/" + login
+                + "/repos?sort=updated&direction=desc&per_page=100&type=owner";
+        Resp r = get(url);
+        JSONObject out = new JSONObject();
+        if (r.code < 200 || r.code >= 300) {
+            out.put("error", errorMessage(r));
+            return out;
+        }
+        out.put("repos", new JSONArray(r.body));
+        out.put("rate", rate(r));
+        return out;
+    }
+
     /** 拉发布版本，并给每个附件补 meta（平台/架构/最低系统推断） */
     public JSONObject releases(String owner, String name) throws Exception {
         Resp r = get("https://api.github.com/repos/" + owner + "/" + name + "/releases?per_page=30");

@@ -8,14 +8,34 @@ struct RepoListPane: View {
     let searching: Bool
     let statusText: String
     var onOpen: (GHRepo) -> Void
+    /// 非空 = 正在看某用户的公开项目（列表头显示 @用户名 + 返回搜索结果）
+    var userLogin: String? = nil
+    /// 点用户名 → 拉该用户公开项目
+    var onOpenUser: ((String) -> Void)? = nil
+    /// 从用户项目列表返回之前的搜索结果
+    var onBackToSearch: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 0) {
             // 列表标题
             HStack(spacing: 6) {
-                Text("仓库结果")
-                    .appFont(12, .semibold)
-                    .foregroundStyle(Theme.text)
+                if let u = userLogin, let back = onBackToSearch {
+                    Button(action: back) {
+                        HStack(spacing: 3) {
+                            Image(systemName: "chevron.left").appFont(9, .semibold)
+                            Text("搜索结果").appFont(11)
+                        }
+                        .foregroundStyle(Theme.accent2)
+                    }
+                    .buttonStyle(.plain)
+                    .help("回到刚才的搜索结果")
+                    Text("·").appFont(11).foregroundStyle(Theme.textFaint)
+                    Text("@\(u)").appFont(12, .semibold).foregroundStyle(Theme.text).lineLimit(1)
+                } else {
+                    Text("仓库结果")
+                        .appFont(12, .semibold)
+                        .foregroundStyle(Theme.text)
+                }
                 if !repos.isEmpty {
                     Text("\(repos.count)")
                         .appFont(10, .semibold)
@@ -43,7 +63,8 @@ struct RepoListPane: View {
                         ForEach(repos) { repo in
                             RepoRow(repo: repo,
                                     selected: repo.id == selectedID,
-                                    onOpen: { onOpen(repo) })
+                                    onOpen: { onOpen(repo) },
+                                    onOpenUser: onOpenUser)
                                 .contentShape(Rectangle())
                                 .onTapGesture { selectedID = repo.id }
                         }
@@ -79,6 +100,7 @@ struct RepoRow: View {
     let repo: GHRepo
     let selected: Bool
     var onOpen: () -> Void
+    var onOpenUser: ((String) -> Void)? = nil
     @State private var hovering = false
 
     var body: some View {
@@ -87,11 +109,25 @@ struct RepoRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text(repo.fullName)
-                        .appFont(12.5, .semibold)
-                        .foregroundStyle(Theme.text)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                    Group {
+                        if let openUser = onOpenUser {
+                            // 用户名单独做成按钮（蓝青色、可悬停提示），点它看该用户全部公开项目
+                            HStack(spacing: 1) {
+                                Button { openUser(repo.ownerLogin) } label: {
+                                    Text(repo.ownerLogin)
+                                        .foregroundStyle(Theme.accent2)
+                                }
+                                .buttonStyle(.plain)
+                                .help("查看 @\(repo.ownerLogin) 的公开项目")
+                                Text("/" + repo.name).foregroundStyle(Theme.text)
+                            }
+                        } else {
+                            Text(repo.fullName).foregroundStyle(Theme.text)
+                        }
+                    }
+                    .appFont(12.5, .semibold)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
                     if repo.fork {
                         // fork 标注：GitHub 默认不返回 fork，勾选「含 Fork」后出现的一律打标
                         Text("FORK")

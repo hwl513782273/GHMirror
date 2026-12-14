@@ -6,6 +6,8 @@ let AUTODL = false;   // 验收用：自动下载首个 DMG
 const S = {
   settings: null,
   repos: [],
+  userMode: null,   // 非空 = 当前列表是某用户的公开项目
+  saved: null,      // 进用户页前的搜索现场（repos/selectedId/status）
   selectedId: null,
   releases: [],
   releaseIdx: 0,
@@ -110,6 +112,9 @@ async function init() {
       el('q').value = q;
       doSearch();
     }
+    // 深链：?u=login 直接打开该用户公开项目（验收与分享用）
+    const u = new URLSearchParams(location.search).get('u');
+    if (u) { setTimeout(() => openUser(u), 300); }
   } catch (e) { /* 忽略 */ }
   window.api.onAutoDownload(() => { AUTODL = true; maybeAutoDownload(); });
 }
@@ -124,6 +129,8 @@ async function doSearch() {
   const raw = el('q').value.trim();
   if (!raw || S.searching) return;
   S.searching = true;
+  S.userMode = null;      // 新搜索一律退出「用户项目」视图
+  S.saved = null;
   S.repos = [];
   S.selectedId = null;
   S.releases = [];
@@ -182,6 +189,12 @@ function renderQuota() {
 // ── 仓库列表 ───────────────────────────────────────────
 function renderRepos() {
   const box = el('repo-list');
+  const titleNode = el('pane-title');
+  if (titleNode) {
+    titleNode.innerHTML = S.userMode
+      ? `<button class="back-link" id="btn-back-search">← 搜索结果</button><span class="pane-user">@${esc(S.userMode)}</span>`
+      : '仓库结果';
+  }
   const count = el('repo-count');
   count.textContent = String(S.repos.length);
   count.classList.toggle('hidden', S.repos.length === 0);
@@ -205,11 +218,12 @@ function renderRepos() {
     const selected = r.id === S.selectedId ? ' selected' : '';
     const desc = r.description ? `<div class="repo-desc">${esc(r.description)}</div>` : '';
     const lang = r.language ? `<span class="dot"></span><span>${esc(r.language)}</span>` : '';
+    const restOfName = nameOf(r);   // 行内复用上面已有的 owner（= r.owner.login）
     return `<div class="repo-row${selected}" data-id="${r.id}">
       <img class="avatar" src="${esc((r.owner && r.owner.avatar_url) || '')}" onerror="this.style.display='none'">
       <div class="repo-main">
         <div class="repo-line1">
-          <span class="repo-name" title="${esc(r.full_name)}">${esc(r.full_name)}</span>
+          <span class="repo-name" title="${esc(r.full_name)}"><button class="user-link" data-user="${esc(owner)}" title="查看 @${esc(owner)} 的公开项目">${esc(owner)}</button><span class="sep">/</span>${esc(restOfName)}</span>
           ${r.fork ? '<span class="fork-tag">FORK</span>' : ''}
           <span class="repo-star"><svg class="svg"><use href="#i-star"/></svg>${starred}</span>
         </div>
@@ -306,7 +320,7 @@ function renderDetail() {
   const head = `<div class="detail-head">
     <div class="detail-title">
       <button class="mobile-back" id="btn-back" title="返回">←</button>
-      <span class="detail-name" title="${esc(repo.full_name)}">${esc(repo.full_name)}</span>
+      <span class="detail-name" title="${esc(repo.full_name)}"><button class="user-link" data-user="${esc(ownerOf(repo))}" title="查看 @${esc(ownerOf(repo))} 的公开项目">${esc(ownerOf(repo))}</button><span class="sep">/</span>${esc(nameOf(repo))}</span>
       <span class="detail-star"><svg class="svg"><use href="#i-star"/></svg>${fmt.stars(repo.stargazers_count)}</span>
       <button class="link-btn" data-open="${esc(repo.html_url)}">打开仓库<svg class="svg"><use href="#i-ext"/></svg></button>
     </div>
@@ -489,6 +503,67 @@ function renderDownloadBar(p) {
     mirrorNode.title = (p.tried && p.tried.length) ? '已尝试：\n' + p.tried.join('\n') : '当前下载通道';
   }
   if (p.state === 'finished' || p.state === 'failed') renderDetail();
+}
+
+// ── 用户公开项目（点用户名 → 该用户全部公开项目）─────────
+/** 取仓库的 owner 与名字（full_name = owner/name） */
+function ownerOf(repo) { return String(repo.full_name || "").split("/")[0] || "-"; }
+function nameOf(repo) { const p = String(repo.full_name || "").split("/"); return p.length > 1 ? p.slice(1).join("/") : (repo.name || ""); }
+
+/**
+ * 打开某用户的公开项目列表（最近更新前 100 个）。
+ * 调用时机：列表行 / 详情标题里的用户名被点。
+ * 副作用：首次进入时保存当前搜索现场，返回时原样恢复，不重复请求。
+ */
+async function openUser(login) {
+  if (!login || login === "-" || S.searching) return;
+  if (!S.userMode) S.saved = { repos: S.repos, selectedId: S.selectedId, status: S.status, statusError: S.statusError };
+  S.searching = true;
+  S.repos = [];
+  S.selectedId = null;
+  S.releases = [];
+  S.assetId = null;
+  setStatus(`正在获取 @${login} 的公开项目（最近更新 100 个）…`, false);
+  renderRepos();
+  renderDetail();
+  try {
+    const res = await window.api.userRepos(login);
+    if (res && res.error) {
+      setStatus(res.error, true);
+    } else {
+      S.userMode = login;
+      S.repos = (res && res.repos) || [];
+      S.selectedId = S.repos.length ? S.repos[0].id : null;
+      setStatus(S.repos.length
+        ? `@${login} 的公开项目 ${S.repos.length} 个（按最近更新排序）`
+        : `@${login} 没有公开项目`, false);
+      if (S.repos.length) await loadReleases(S.repos[0]);
+    }
+  } catch (e) {
+    setStatus('获取用户项目失败：' + (e.message || e), true);
+  } finally {
+    S.searching = false;
+    renderRepos();
+    renderDetail();
+  }
+}
+
+/** 从用户项目列表回到之前的搜索结果 */
+function backToSearch() {
+  const snap = S.saved;
+  S.saved = null;
+  S.userMode = null;
+  if (!snap) {
+    S.repos = [];
+    S.selectedId = null;
+    setStatus("", false);
+  } else {
+    S.repos = snap.repos;
+    S.selectedId = snap.selectedId;
+    setStatus(snap.status || "", !!snap.statusError);
+  }
+  renderRepos();
+  renderDetail();
 }
 
 // ── 弹层：设置 ─────────────────────────────────────────
@@ -797,6 +872,9 @@ el('q').addEventListener('input', () => {
   el('btn-clear').classList.toggle('hidden', !el('q').value);
 });
 el('btn-clear').addEventListener('click', () => { el('q').value = ''; el('btn-clear').classList.add('hidden'); el('q').focus(); });
+document.querySelector('.pane-head').addEventListener('click', (e) => {
+  if (e.target.closest('#btn-back-search')) backToSearch();
+});
 el('btn-settings').addEventListener('click', openSettings);
 el('btn-about').addEventListener('click', openAbout);
 el('chk-forks').addEventListener('change', async (e) => {
@@ -814,6 +892,8 @@ el('btn-choose-dir').addEventListener('click', async () => {
 });
 el('btn-open-dir').addEventListener('click', () => window.api.openDir());
 el('repo-list').addEventListener('click', (e) => {
+  const userBtn = e.target.closest('[data-user]');
+  if (userBtn) { e.stopPropagation(); openUser(userBtn.dataset.user); return; }
   const openBtn = e.target.closest('[data-open]');
   if (openBtn) {
     window.api.openExternal(openBtn.dataset.open);
@@ -839,6 +919,8 @@ el('repo-list').addEventListener('click', (e) => {
   if (repo) loadReleases(repo);
 });
 el('detail').addEventListener('click', (e) => {
+  const userBtn = e.target.closest('[data-user]');
+  if (userBtn) { e.stopPropagation(); openUser(userBtn.dataset.user); return; }
   const openBtn = e.target.closest('[data-open]');
   if (openBtn) { window.api.openExternal(openBtn.dataset.open); return; }
   const row = e.target.closest('.asset-row');

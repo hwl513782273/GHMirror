@@ -414,3 +414,17 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .asset-row { flex-wrap: wrap; row-gap: 0.2rem; }
 .asset-row .asset-name { flex: 1 1 60%; }
 .detail-foot { flex-wrap: wrap; row-gap: 0.4rem; }
+
+/* ── 用户名可点：打开该用户的公开项目 ─────────────── */
+.user-link {
+  background: transparent; border: 0; padding: 0; margin: 0;
+  font: inherit; color: var(--accent2); cursor: pointer; white-space: nowrap;
+}
+.user-link:hover { text-decoration: underline; }
+.repo-name .sep, .detail-name .sep { color: var(--faint); font-weight: 400; }
+.back-link {
+  background: transparent; border: 0; padding: 0; margin-right: 0.35rem;
+  font-size: 0.6875rem; font-family: inherit; color: var(--accent2); cursor: pointer;
+}
+.back-link:hover { text-decoration: underline; }
+.pane-user { font-size: 0.75rem; font-weight: 600; }

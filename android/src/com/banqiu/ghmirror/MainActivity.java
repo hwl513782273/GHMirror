@@ -334,6 +334,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void userRepos(final int id, final String login) {
+            new Thread(() -> {
+                String out;
+                try {
+                    out = api.userRepos(login).toString();
+                } catch (Exception e) {
+                    out = err("获取用户项目失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()));
+                }
+                resolve(id, out);
+            }, "ghmirror-user").start();
+        }
+
+        @JavascriptInterface
         public void releases(final int id, final String json) {
             new Thread(() -> {
                 String out;

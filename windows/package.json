@@ -1,7 +1,7 @@
 {
   "name": "ghmirror",
   "productName": "GHMirror",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "GHMirror - GitHub Releases mirror-accelerated downloader for Windows",
   "main": "main.js",
   "author": "banqiu",
