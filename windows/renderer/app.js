@@ -190,6 +190,13 @@ function renderRepos() {
     return;
   }
 
+  if (!S.repos.length) {
+    // 空列表要有话说：否则用户只看到一片空白分栏
+    box.innerHTML = S.searching
+      ? `<div class="list-hint">正在加载…</div>`
+      : `<div class="list-hint">${S.userMode ? `@${esc(S.userMode)} 暂无公开项目` : '输入关键词或 owner/repo 后回车搜索'}</div>`;
+    return;
+  }
   box.innerHTML = S.repos.map((r) => {
     const owner = (r.owner && r.owner.login) || '';
     const starred = fmt.stars(r.stargazers_count);
@@ -494,9 +501,13 @@ async function openUser(login) {
   renderRepos();
   renderDetail();
   try {
-    const res = await window.api.userRepos(login);
+    /* 15 秒超时：桥接若卡住（网络挂起/Java 线程异常）不能一直"正在获取…" */
+    const res = await Promise.race([
+      window.api.userRepos(login),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('请求超时（15 秒无响应）')), 15000))
+    ]);
     if (res && res.error) {
-      setStatus(res.error, true);
+      setStatus('获取 @' + login + ' 的项目失败：' + res.error, true);
     } else {
       S.userMode = login;
       S.repos = (res && res.repos) || [];

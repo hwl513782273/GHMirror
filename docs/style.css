@@ -428,3 +428,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .back-link:hover { text-decoration: underline; }
 .pane-user { font-size: 0.75rem; font-weight: 600; }
+
+/* 空列表占位：避免"只剩分栏、什么都没有"的错觉 */
+.list-hint {
+  padding: 1.4rem 1rem; text-align: center;
+  font-size: 0.75rem; line-height: 1.6; color: var(--faint);
+}

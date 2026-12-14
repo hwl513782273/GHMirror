@@ -494,6 +494,10 @@ public class MainActivity extends Activity {
                 o.put("android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
                 o.put("abi", Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "unknown");
                 o.put("device", Build.MANUFACTURER + " " + Build.MODEL);
+                /* build = versionCode：同一版本号的不同修复包靠它区分 */
+                try {
+                    o.put("build", getPackageManager().getPackageInfo(getPackageName(), 0).versionCode);
+                } catch (Exception ignore) { }
                 o.put("copyright", "Copyright © 2026 banqiu. Released under the MIT License.");
                 return o.toString();
             } catch (Exception e) {
