@@ -18,6 +18,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import org.json.JSONArray;
+import org.json.JSONTokener;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -73,10 +74,21 @@ public class MainActivity extends Activity {
         if (auto != null && !auto.isEmpty()) emit("__onAutoSearch", JSONObject.quote(auto));
         if ("1".equals(it.getStringExtra("opensettings"))) js("window.__onOpenSettings && window.__onOpenSettings()");
         if ("1".equals(it.getStringExtra("openabout"))) js("window.__onOpenAbout && window.__onOpenAbout()");
+        /* 探针：直接调前端 api.userRepos 并写日志，用来验「桥接→Java→GitHub」全链路
+           （不依赖点击坐标，模拟器/真机都能自动化） */
+        String probeUser = it.getStringExtra("probeuser");
+        if (probeUser != null && !probeUser.isEmpty()) {
+            final String q = JSONObject.quote(probeUser);
+            webView.postDelayed(() -> js("(function(){var f=window.api&&window.api.userRepos;"
+                    + "if(typeof f!=='function'){Android.log('probeuser: NO-BRIDGE');return;}"
+                    + "f(" + q + ").then(function(r){Android.log('probeuser: '+(r&&r.error?('ERR '+r.error):('OK n='+(r.repos?r.repos.length:0))));})"
+                    + ".catch(function(e){Android.log('probeuser: THROW '+e);});})();"), 1200);
+        }
         if ("1".equals(it.getStringExtra("autodownload"))) {
             webView.postDelayed(() -> js("window.__onAutoDownload && window.__onAutoDownload()"), 1500);
         }
         it.removeExtra("autosearch");
+        it.removeExtra("probeuser");
         it.removeExtra("autodownload");
         it.removeExtra("opensettings");
         it.removeExtra("openabout");
@@ -334,11 +346,22 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void userRepos(final int id, final String login) {
+        public void userRepos(final int id, final String payload) {
             new Thread(() -> {
                 String out;
                 try {
-                    out = api.userRepos(login).toString();
+                    /* payload 是 JSON：新写法 {"login":"x"}；兼容旧的裸字符串（带引号也能取出来） */
+                    String login;
+                    try {
+                        login = new JSONObject(payload).optString("login", "");
+                    } catch (Exception notObj) {
+                        login = new JSONTokener(payload).nextValue().toString();
+                    }
+                    if (login == null || login.trim().isEmpty()) {
+                        resolve(id, err("缺少用户名"));
+                        return;
+                    }
+                    out = api.userRepos(login.trim()).toString();
                 } catch (Exception e) {
                     out = err("获取用户项目失败：" + (e.getMessage() == null ? "网络错误" : e.getMessage()));
                 }

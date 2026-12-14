@@ -45,6 +45,7 @@
 
     search: (raw) => ask('search', raw),
     releases: (owner, name) => ask('releases', { owner, name }),
+    userRepos: (login) => ask('userRepos', { login }),   // 必须传对象：标量会被 JSON.stringify 加引号，Java 端会拿到 "\"iina\""
 
     startDownload: (payload) => ask('startDownload', payload),
     cancelDownload: () => ask('cancelDownload', null),

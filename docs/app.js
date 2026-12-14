@@ -517,6 +517,11 @@ function nameOf(repo) { const p = String(repo.full_name || "").split("/"); retur
  */
 async function openUser(login) {
   if (!login || login === "-" || S.searching) return;
+  // 老安装包的桥接里没有 userRepos：直接说清要更新，不要让用户看到 "not a function"
+  if (typeof window.api.userRepos !== 'function') {
+    setStatus('当前安装包不支持「查看用户项目」，请更新到最新版', true);
+    return;
+  }
   if (!S.userMode) S.saved = { repos: S.repos, selectedId: S.selectedId, status: S.status, statusError: S.statusError };
   S.searching = true;
   S.repos = [];
